@@ -1,3 +1,4 @@
+import argparse
 import os
 from typing import Optional
 
@@ -11,6 +12,7 @@ from constants import (
     AVAILABLE_VOICES,
     DEFAULT_SAMPLERATE,
     GEMINI_FLASH_LITE_MODEL_NAME,
+    GEMINI_PRO_MODEL_NAME,
     KITTEN_MODEL_NAME,
     MAX_OUTPUT_TOKENS,
     ONE_DAY,
@@ -19,7 +21,13 @@ from constants import (
 )
 from models import Conversation
 from prompts import SYSTEM_PROMPT, get_user_prompt
-from utils import concatenate_wav_files, file_cache, make_directory, to_kebab_case
+from utils import (
+    concatenate_wav_files,
+    file_cache,
+    get_file_contents,
+    make_directory,
+    to_kebab_case,
+)
 
 load_dotenv()
 TTS_MODEL = KittenTTS(KITTEN_MODEL_NAME)
@@ -90,9 +98,46 @@ def synthesize_conversation(
 
 
 if __name__ == "__main__":
-    from constants import GEMINI_PRO_MODEL_NAME
-    from test_data import SAMPLE_CONVERSATION
 
-    conversation = get_conversation(participant_count=2, text=SAMPLE_CONVERSATION, model_name=GEMINI_PRO_MODEL_NAME)
-    audio_path = synthesize_conversation(conversation)
+    parser = argparse.ArgumentParser(description="Synthesize a simulated conversation into an audio file.")
+    parser.add_argument(
+        "--participant-count",
+        "-p",
+        type=int,
+        default=2,
+        help="Number of participants in the simulated conversation (default: 2)",
+    )
+    parser.add_argument(
+        "--text-path",
+        "-t",
+        type=str,
+        default=None,
+        help="Path to a UTF-8 text file path used as the seed/topic for the conversation (default: uses SAMPLE_CONVERSATION)",
+    )
+    parser.add_argument(
+        "--target-audio-path",
+        "-o",
+        type=str,
+        default=None,
+        help=f"Optional output .wav path for the final synthesized audio (default: {TARGET_AUDIO_PATH}/<kebab_title>/<kebab_title>.wav)",
+    )
+
+    args = parser.parse_args()
+
+    # Read seed text from file if provided; otherwise fall back to SAMPLE_CONVERSATION
+    if args.text_path:
+        if not os.path.isfile(args.text_path):
+            parser.error(f"--text-path must be a path to a readable text file. Not found: {args.text_path}")
+        try:
+            seed_text = get_file_contents(args.text_path)
+        except Exception as e:
+            parser.error(f"Failed to read --text-path file '{args.text_path}': {e}")
+    else:
+        seed_text = get_file_contents("data/test_data.txt")
+    conversation = get_conversation(
+        participant_count=args.participant_count,
+        text=seed_text,
+        model_name=GEMINI_PRO_MODEL_NAME,
+    )
+    audio_path = synthesize_conversation(conversation, target_audio_path=args.target_audio_path)
     print(f"Generated conversation audio: {audio_path}")

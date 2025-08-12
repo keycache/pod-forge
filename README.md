@@ -18,7 +18,6 @@ The tool I’m building:
 - Outputs a structured JSON format that makes it easy to generate synthetic audio later using TTS or voice cloning
 - Uses Kitten TTS(extremely lightweight) to synthesize audio based on the conversations represented in the structured JSON
 
-## Docs
+## Usage
 
-- Learnings: `docs/LEARNINGS.md`
-- Enhancements roadmap: `docs/ENHANCEMENTS.md`
+`python agent.py --participant-count 2 --text test_data.py --target-audio-path .data/audio/out.wav`

@@ -1,12 +1,14 @@
+import functools
+import hashlib
 import os
 import pickle
-import hashlib
-import functools
 import re
 import time
 from typing import Optional
+
 import numpy as np
 import soundfile as sf
+
 
 def to_kebab_case(input_string: str, limit=50) -> str:
     input_string = str(input_string)
@@ -17,6 +19,7 @@ def to_kebab_case(input_string: str, limit=50) -> str:
 
 def make_directory(path: str):
     os.makedirs(path, exist_ok=True)
+
 
 def concatenate_wav_files(file_paths, output_path) -> str:
     audio_data = []
@@ -49,14 +52,15 @@ def safe_serialize(obj):
         pickle.dumps(obj)
         return obj
     except Exception:
-        if hasattr(obj, 'name'):
+        if hasattr(obj, "name"):
             return f"<file:{obj.name}>"
-        elif hasattr(obj, '__class__'):
+        elif hasattr(obj, "__class__"):
             return f"<non-picklable:{obj.__class__.__name__}>"
         else:
             return "<non-picklable:unknown>"
 
-def file_cache(cache_dir='.cache', ttl: Optional[int] = None):
+
+def file_cache(cache_dir=".cache", ttl: Optional[int] = None):
     os.makedirs(cache_dir, exist_ok=True)
 
     def decorator(func):
@@ -72,7 +76,7 @@ def file_cache(cache_dir='.cache', ttl: Optional[int] = None):
 
             # Check for cache hit
             if os.path.exists(cache_file):
-                with open(cache_file, 'rb') as f:
+                with open(cache_file, "rb") as f:
                     try:
                         timestamp, result = pickle.load(f)
                         if ttl is None or (time.time() - timestamp) < ttl:
@@ -85,7 +89,7 @@ def file_cache(cache_dir='.cache', ttl: Optional[int] = None):
 
             # Run the function and cache the result with a timestamp
             result = func(*args, **kwargs)
-            with open(cache_file, 'wb') as f:
+            with open(cache_file, "wb") as f:
                 pickle.dump((time.time(), result), f)
             return result
 
@@ -101,7 +105,7 @@ def file_cache(cache_dir='.cache', ttl: Optional[int] = None):
 
         def clear_all_cache():
             for fname in os.listdir(cache_dir):
-                if fname.endswith('.pkl'):
+                if fname.endswith(".pkl"):
                     os.remove(os.path.join(cache_dir, fname))
 
         wrapper.invalidate_cache = invalidate_cache
@@ -109,3 +113,8 @@ def file_cache(cache_dir='.cache', ttl: Optional[int] = None):
         return wrapper
 
     return decorator
+
+
+def get_file_contents(file_path: str) -> str:
+    with open(file_path, "r", encoding="utf-8") as f:
+        return f.read()
