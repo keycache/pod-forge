@@ -20,4 +20,7 @@ The tool I’m building:
 
 ## Usage
 
-`python agent.py --participant-count 2 --text test_data.py --target-audio-path .data/audio/out.wav`
+
+`python agent.py --participant-count 2`
+
+`python agent.py --participant-count 2 --text-path data/test_data.txt --target-audio-path .data/audio/out.wav`
